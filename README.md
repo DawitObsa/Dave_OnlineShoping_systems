@@ -30,6 +30,7 @@ npm run build
 - `/checkout` — checkout and payment-method selection shell
 - `/sell` — seller value proposition
 - `/seller/apply` — seller onboarding form shell
+- `/style-studio` — Style Studio look builder and privacy-first try-on architecture
 - `/account` and `/login` — customer account entry points
 
 ## Architecture direction
@@ -38,6 +39,7 @@ npm run build
 - Reusable UI components in `src/components`.
 - Domain types and temporary catalog data in `src/lib`.
 - Server-side application services and authorization will be added before production data access.
+- `src/features/style-studio` contains the isolated Style Studio UI; its try-on panel is explicitly demo/unconfigured until a real provider is approved and configured.
 - MongoDB/Mongoose, Zod schemas, secure sessions, role checks, image storage, payment adapters, and audit logging are intentionally not faked in the storefront slice.
 
 ## Environment variables
@@ -52,5 +54,9 @@ Copy `.env.example` to `.env.local` for local development. Never commit real cre
 4. Persistent carts, orders, inventory transactions, reviews, notifications, and audit logs.
 5. Verified Chapa/Telebirr adapters, bank-transfer verification, and cash-on-delivery workflows.
 6. Delivery zones, pickup locations, localization, accessibility, automated tests, and deployment hardening.
+
+## Style Studio provider status
+
+The current Style Studio includes a real-product look builder and a consent-aware upload interface. The provider abstraction intentionally returns `provider_unconfigured` in development mode; it does not generate or claim fake AI images. A production adapter still requires a reviewed provider, server-side credentials, private image storage, asynchronous job handling, retention/deletion policies, usage limits, and cost monitoring.
 
 The current build is not yet production-ready because persistent data, authentication, authorization, real payment verification, and operational controls are still being implemented.
