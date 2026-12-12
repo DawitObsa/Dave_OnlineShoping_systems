@@ -62,6 +62,7 @@ const ProductSchema = new Schema({
   status: { type: String, enum: ["draft", "pending_review", "published", "rejected", "archived"], default: "draft" },
 }, { timestamps });
 ProductSchema.index({ sku: 1, storeId: 1 }, { unique: true });
+ProductSchema.index({ name: "text", description: "text", brand: "text", tags: "text" });
 
 const CategorySchema = new Schema({ name: { type: String, required: true, trim: true }, slug: { type: String, required: true, unique: true, lowercase: true }, active: { type: Boolean, default: true } }, { timestamps: true });
 
@@ -107,6 +108,25 @@ const PaymentSchema = new Schema({
   verifiedAt: { type: Date },
 }, { timestamps });
 
+const CartSchema = new Schema({
+  ownerId: { type: Schema.Types.ObjectId, ref: "User", unique: true, sparse: true, index: true },
+  guestTokenHash: { type: String, unique: true, sparse: true, index: true },
+  items: [{ productId: { type: Schema.Types.ObjectId, ref: "Product", required: true }, variantSku: String, quantity: { type: Number, required: true, min: 1 } }],
+}, { timestamps });
+
+const OrderStatusEventSchema = new Schema({ orderId: { type: Schema.Types.ObjectId, ref: "Order", required: true, index: true }, status: { type: String, required: true }, actorId: { type: Schema.Types.ObjectId, ref: "User" }, note: String }, { timestamps: true });
+
+const WishlistSchema = new Schema({ userId: { type: Schema.Types.ObjectId, ref: "User", required: true }, productId: { type: Schema.Types.ObjectId, ref: "Product", required: true } }, { timestamps: true });
+WishlistSchema.index({ userId: 1, productId: 1 }, { unique: true });
+
+const ReviewSchema = new Schema({ productId: { type: Schema.Types.ObjectId, ref: "Product", required: true, index: true }, customerId: { type: Schema.Types.ObjectId, ref: "User", required: true }, orderId: { type: Schema.Types.ObjectId, ref: "Order", required: true }, rating: { type: Number, required: true, min: 1, max: 5 }, body: { type: String, required: true, maxlength: 2000 }, status: { type: String, enum: ["pending", "published", "rejected"], default: "pending" } }, { timestamps: true });
+ReviewSchema.index({ productId: 1, customerId: 1, orderId: 1 }, { unique: true });
+
+const DeliveryZoneSchema = new Schema({ name: { type: String, required: true }, regions: [{ type: String }], feeEtb: { type: Number, required: true, min: 0 }, active: { type: Boolean, default: true } }, { timestamps: true });
+const PickupLocationSchema = new Schema({ name: { type: String, required: true }, address: { type: String, required: true }, instructions: String, active: { type: Boolean, default: true } }, { timestamps: true });
+const NotificationSchema = new Schema({ userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true }, type: { type: String, required: true }, title: { type: String, required: true }, body: { type: String, required: true }, readAt: Date }, { timestamps: true });
+const SupportTicketSchema = new Schema({ requesterId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true }, subject: { type: String, required: true, maxlength: 200 }, body: { type: String, required: true, maxlength: 5000 }, status: { type: String, enum: ["open", "in_progress", "resolved", "closed"], default: "open" } }, { timestamps: true });
+
 export type User = InferSchemaType<typeof UserSchema>;
 export const UserModel = models.User ?? model("User", UserSchema);
 export const StoreModel = models.Store ?? model("Store", StoreSchema);
@@ -118,3 +138,11 @@ export const InventoryMovementModel = models.InventoryMovement ?? model("Invento
 export const AuditLogModel = models.AuditLog ?? model("AuditLog", AuditLogSchema);
 export const OrderModel = models.Order ?? model("Order", OrderSchema);
 export const PaymentModel = models.Payment ?? model("Payment", PaymentSchema);
+export const CartModel = models.Cart ?? model("Cart", CartSchema);
+export const OrderStatusEventModel = models.OrderStatusEvent ?? model("OrderStatusEvent", OrderStatusEventSchema);
+export const WishlistModel = models.Wishlist ?? model("Wishlist", WishlistSchema);
+export const ReviewModel = models.Review ?? model("Review", ReviewSchema);
+export const DeliveryZoneModel = models.DeliveryZone ?? model("DeliveryZone", DeliveryZoneSchema);
+export const PickupLocationModel = models.PickupLocation ?? model("PickupLocation", PickupLocationSchema);
+export const NotificationModel = models.Notification ?? model("Notification", NotificationSchema);
+export const SupportTicketModel = models.SupportTicket ?? model("SupportTicket", SupportTicketSchema);
