@@ -23,6 +23,22 @@ const StoreSchema = new Schema({
   status: { type: String, enum: ["pending", "approved", "suspended", "rejected"], default: "pending" },
 }, { timestamps });
 
+const SellerApplicationSchema = new Schema({
+  applicantId: { type: Schema.Types.ObjectId, ref: "User", required: true, unique: true, index: true },
+  ownerName: { type: String, required: true, trim: true },
+  email: { type: String, required: true, lowercase: true },
+  phone: { type: String, required: true },
+  storeName: { type: String, required: true, trim: true },
+  description: { type: String, required: true, maxlength: 2000 },
+  category: { type: String, required: true },
+  address: { type: String, required: true },
+  region: { type: String, required: true },
+  status: { type: String, enum: ["draft", "submitted", "under_review", "approved", "rejected"], default: "submitted", index: true },
+  submittedAt: { type: Date, default: Date.now },
+  reviewedAt: { type: Date },
+  reviewNote: { type: String },
+}, { timestamps });
+
 const ProductSchema = new Schema({
   storeId: { type: Schema.Types.ObjectId, ref: "Store", required: true, index: true },
   categoryId: { type: Schema.Types.ObjectId, ref: "Category", required: true, index: true },
@@ -75,6 +91,7 @@ const PaymentSchema = new Schema({
 export type User = InferSchemaType<typeof UserSchema>;
 export const UserModel = models.User ?? model("User", UserSchema);
 export const StoreModel = models.Store ?? model("Store", StoreSchema);
+export const SellerApplicationModel = models.SellerApplication ?? model("SellerApplication", SellerApplicationSchema);
 export const ProductModel = models.Product ?? model("Product", ProductSchema);
 export const InventoryModel = models.Inventory ?? model("Inventory", InventorySchema);
 export const OrderModel = models.Order ?? model("Order", OrderSchema);

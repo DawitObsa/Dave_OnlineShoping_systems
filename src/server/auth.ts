@@ -51,6 +51,13 @@ export async function readSession() {
   }
 }
 
+export async function requireSession(requiredRole?: string) {
+  const session = await readSession();
+  if (!session) throw new Error("UNAUTHENTICATED");
+  if (requiredRole && !session.roles.includes(requiredRole)) throw new Error("FORBIDDEN");
+  return session;
+}
+
 export function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
 }

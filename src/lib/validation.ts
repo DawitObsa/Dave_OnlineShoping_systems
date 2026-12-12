@@ -1,10 +1,15 @@
 import { z } from "zod";
 
 export const sellerApplicationSchema = z.object({
-  name: z.string().trim().min(2).max(100),
+  ownerName: z.string().trim().min(2).max(100),
   email: z.string().trim().email(),
+  phone: z.string().trim().regex(/^\+2519[0-9]{8}$/),
   storeName: z.string().trim().min(2).max(100),
   description: z.string().trim().min(20).max(2000),
+  category: z.string().trim().min(2).max(100),
+  address: z.string().trim().min(5).max(300),
+  region: z.string().trim().min(2).max(100),
+  acceptSellerTerms: z.literal(true),
 });
 
 export const checkoutSchema = z.object({
@@ -39,3 +44,4 @@ export const budgetPlanSchema = z.object({
   productIds: z.array(z.string().min(1)).max(100),
   visibility: z.enum(["private", "link"]),
 });
+
