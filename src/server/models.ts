@@ -44,11 +44,30 @@ const ProductSchema = new Schema({
   categoryId: { type: Schema.Types.ObjectId, ref: "Category", required: true, index: true },
   name: { type: String, required: true, trim: true },
   slug: { type: String, required: true, index: true },
+  sku: { type: String, required: true, trim: true, index: true },
+  brand: { type: String, trim: true },
+  subcategory: { type: String, trim: true },
+  condition: { type: String, enum: ["new", "used", "refurbished"], default: "new" },
   description: { type: String, required: true },
   images: [{ url: String, alt: String }],
   priceEtb: { type: Number, required: true, min: 0 },
+  originalPriceEtb: { type: Number, min: 0 },
+  variants: [{ sku: String, name: String, priceEtb: Number, stock: Number, options: Schema.Types.Mixed, imageUrl: String }],
+  deliveryAvailable: { type: Boolean, default: true },
+  pickupAvailable: { type: Boolean, default: false },
+  processingDays: { type: Number, min: 0, max: 90, default: 3 },
+  returnPolicy: { type: String, maxlength: 2000 },
+  rejectionReason: { type: String, maxlength: 1000 },
+  publishedAt: { type: Date },
   status: { type: String, enum: ["draft", "pending_review", "published", "rejected", "archived"], default: "draft" },
 }, { timestamps });
+ProductSchema.index({ sku: 1, storeId: 1 }, { unique: true });
+
+const CategorySchema = new Schema({ name: { type: String, required: true, trim: true }, slug: { type: String, required: true, unique: true, lowercase: true }, active: { type: Boolean, default: true } }, { timestamps: true });
+
+const InventoryMovementSchema = new Schema({ productId: { type: Schema.Types.ObjectId, ref: "Product", required: true, index: true }, storeId: { type: Schema.Types.ObjectId, ref: "Store", required: true, index: true }, type: { type: String, enum: ["opening", "sale", "adjustment", "return"], required: true }, quantityDelta: { type: Number, required: true }, reason: { type: String, required: true, maxlength: 300 }, actorId: { type: Schema.Types.ObjectId, ref: "User", required: true } }, { timestamps: true });
+
+const AuditLogSchema = new Schema({ actorId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true }, action: { type: String, required: true }, resourceType: { type: String, required: true }, resourceId: { type: String, required: true }, metadata: { type: Schema.Types.Mixed } }, { timestamps: true });
 
 const InventorySchema = new Schema({
   productId: { type: Schema.Types.ObjectId, ref: "Product", required: true, unique: true },
@@ -93,6 +112,9 @@ export const UserModel = models.User ?? model("User", UserSchema);
 export const StoreModel = models.Store ?? model("Store", StoreSchema);
 export const SellerApplicationModel = models.SellerApplication ?? model("SellerApplication", SellerApplicationSchema);
 export const ProductModel = models.Product ?? model("Product", ProductSchema);
+export const CategoryModel = models.Category ?? model("Category", CategorySchema);
 export const InventoryModel = models.Inventory ?? model("Inventory", InventorySchema);
+export const InventoryMovementModel = models.InventoryMovement ?? model("InventoryMovement", InventoryMovementSchema);
+export const AuditLogModel = models.AuditLog ?? model("AuditLog", AuditLogSchema);
 export const OrderModel = models.Order ?? model("Order", OrderSchema);
 export const PaymentModel = models.Payment ?? model("Payment", PaymentSchema);

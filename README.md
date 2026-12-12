@@ -36,6 +36,7 @@ npm run build
 - `/shop-together` — Shared shopping room preview
 - `/budget-planner` — ETB budget planner using real catalog prices
 - `/register` and `/login` — server-backed account entry points
+- `/seller/dashboard` and `/seller/products/new` — seller dashboard and product creation workflow
 - `/account` and `/login` — customer account entry points
 
 ## Architecture direction

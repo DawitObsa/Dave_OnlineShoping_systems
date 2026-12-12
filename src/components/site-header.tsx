@@ -8,7 +8,7 @@ import { useCart } from "./cart-provider";
 export function SiteHeader() {
   const { count } = useCart();
   const [open, setOpen] = useState(false);
-  const links = [["Shop", "/products"], ["Style Studio", "/style-studio"], ["Community", "/community"], ["Discover", "/discover"], ["Budget", "/budget-planner"]];
+  const links = [["Shop", "/products"], ["Style Studio", "/style-studio"], ["Community", "/community"], ["Discover", "/discover"], ["Sell", "/seller/dashboard"]];
   return <header className="sticky top-0 z-30 border-b border-slate-100 bg-[#F7F8FA]/95 backdrop-blur">
     <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
       <Link href="/" className="flex items-center gap-2" aria-label="BALINA home"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F2B84B] text-lg font-black text-[#142D4E]">B</span><span className="text-xl font-black tracking-[0.18em] text-[#142D4E]">BALINA</span></Link>
