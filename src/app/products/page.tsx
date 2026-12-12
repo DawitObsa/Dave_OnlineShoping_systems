@@ -1,0 +1,13 @@
+import Link from "next/link";
+import { SlidersHorizontal } from "lucide-react";
+import { ProductCard } from "@/components/product-card";
+import { categories, products } from "@/lib/data";
+import type { Category } from "@/lib/types";
+
+export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ category?: string; q?: string }> }) {
+  const params = await searchParams;
+  const category = params.category as Category | undefined;
+  const query = params.q?.toLowerCase();
+  const filtered = products.filter((product) => (!category || product.category === category) && (!query || product.name.toLowerCase().includes(query) || product.seller.toLowerCase().includes(query)));
+  return <main className="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16"><div className="flex flex-col gap-5 border-b border-slate-200 pb-8 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-sm font-bold uppercase tracking-[0.18em] text-[#23845B]">The marketplace</p><h1 className="mt-2 text-4xl font-black tracking-tight text-[#142D4E]">Find something good</h1><p className="mt-3 text-slate-500">Thoughtful products from independent sellers across Ethiopia.</p></div><form className="flex w-full max-w-sm items-center rounded-full border border-slate-200 bg-white px-4 py-2" action="/products"><input name="q" defaultValue={params.q} placeholder="Search products or sellers" className="w-full bg-transparent px-2 py-2 text-sm outline-none" /><button className="rounded-full bg-[#142D4E] px-4 py-2 text-xs font-bold text-white">Search</button></form></div><div className="mt-8 flex gap-2 overflow-x-auto pb-2">{[undefined, ...categories.map((c) => c.name)].map((name) => <Link key={name ?? "all"} href={name ? `/products?category=${encodeURIComponent(name)}` : "/products"} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${category === name || (!category && !name) ? "bg-[#142D4E] text-white" : "bg-white text-slate-600 ring-1 ring-slate-200"}`}>{name ?? "All products"}</Link>)}</div><div className="mt-8 flex items-center justify-between"><p className="text-sm text-slate-500">{filtered.length} products</p><button className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#142D4E] ring-1 ring-slate-200"><SlidersHorizontal size={16} /> Filters</button></div>{filtered.length ? <div className="mt-7 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">{filtered.map((product) => <ProductCard key={product.id} product={product} />)}</div> : <div className="rounded-3xl bg-white py-24 text-center"><p className="text-lg font-bold text-[#142D4E]">No products found</p><p className="mt-2 text-sm text-slate-500">Try another search or browse all products.</p></div>}</main>;
+}

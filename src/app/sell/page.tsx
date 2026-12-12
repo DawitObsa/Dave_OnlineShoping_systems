@@ -1,0 +1,5 @@
+import Link from "next/link";
+import { ArrowRight, Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+export default function SellPage() { return <main className="mx-auto max-w-5xl px-5 py-16 text-center lg:px-8 lg:py-24"><p className="text-sm font-bold uppercase tracking-[0.18em] text-[#23845B]">For independent sellers</p><h1 className="mx-auto mt-4 max-w-3xl text-5xl font-black tracking-tight text-[#142D4E]">Your work deserves a wider audience.</h1><p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-slate-600">Join BALINA and build a store for the things you make, source, and believe in. Seller applications are reviewed by our team.</p><div className="mx-auto mt-10 grid max-w-2xl gap-3 text-left sm:grid-cols-3">{["Create your store", "Reach new customers", "Grow with support"].map((item) => <div key={item} className="rounded-2xl bg-white p-4"><Check size={18} className="text-[#23845B]" /><p className="mt-3 text-sm font-bold text-[#142D4E]">{item}</p></div>)}</div><Link href="/seller/apply" className="mt-10 inline-block"><Button>Apply to sell <ArrowRight size={17} className="ml-2" /></Button></Link></main>; }

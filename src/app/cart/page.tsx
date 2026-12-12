@@ -1,0 +1,12 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowRight, Minus, Plus, Trash2 } from "lucide-react";
+import { useCart } from "@/components/cart-provider";
+import { formatETB } from "@/lib/data";
+import { Button } from "@/components/ui/button";
+
+export default function CartPage() {
+  const { lines, remove, total } = useCart();
+  return <main className="mx-auto max-w-5xl px-5 py-12 lg:px-8 lg:py-16"><p className="text-sm font-bold uppercase tracking-[0.18em] text-[#23845B]">Your selection</p><h1 className="mt-2 text-4xl font-black tracking-tight text-[#142D4E]">Shopping cart</h1>{lines.length === 0 ? <div className="mt-10 rounded-3xl bg-white px-6 py-20 text-center"><p className="text-xl font-bold text-[#142D4E]">Your cart is waiting for something good.</p><p className="mt-2 text-slate-500">Explore independent sellers and find your next favorite.</p><Link href="/products" className="mt-7 inline-block"><Button>Explore products <ArrowRight size={17} className="ml-2" /></Button></Link></div> : <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_340px]"><div className="space-y-3">{lines.map(({ product, quantity }) => <div key={product.id} className="flex gap-4 rounded-2xl bg-white p-4"><img src={product.image} alt="" className="h-24 w-24 rounded-xl object-cover" /><div className="min-w-0 flex-1"><p className="font-bold text-[#142D4E]">{product.name}</p><p className="mt-1 text-xs text-slate-500">{product.seller}</p><p className="mt-3 text-sm font-bold">{formatETB(product.price)}</p></div><div className="flex flex-col items-end justify-between"><button onClick={() => remove(product.id)} className="text-slate-400 hover:text-red-600" aria-label={`Remove ${product.name}`}><Trash2 size={17} /></button><span className="flex items-center gap-3 rounded-full bg-[#F7F8FA] px-3 py-1 text-sm"><Minus size={13} /> {quantity} <Plus size={13} /></span></div></div>)}</div><aside className="h-fit rounded-3xl bg-[#142D4E] p-6 text-white"><h2 className="text-xl font-bold">Order summary</h2><div className="mt-6 flex justify-between border-b border-white/20 pb-4 text-sm text-white/70"><span>Subtotal</span><span>{formatETB(total)}</span></div><div className="mt-4 flex justify-between text-lg font-bold"><span>Total</span><span>{formatETB(total)}</span></div><Link href="/checkout" className="mt-7 block"><Button variant="secondary" className="w-full">Continue to checkout <ArrowRight size={17} className="ml-2" /></Button></Link><p className="mt-4 text-center text-xs text-white/50">Delivery fees calculated at checkout.</p></aside></div>}</main>;
+}
