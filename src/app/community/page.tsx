@@ -1,0 +1,4 @@
+import { Users, Sparkles } from "lucide-react";
+import { CommunityFeed } from "@/features/community/community-feed";
+
+export default function CommunityPage() { return <main className="mx-auto max-w-6xl px-5 py-12 lg:px-8 lg:py-16"><div className="mb-10 max-w-2xl"><p className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-[#23845B]"><Users size={16} /> BALINA community</p><h1 className="mt-3 text-4xl font-black tracking-tight text-[#142D4E] sm:text-5xl">Style is better when it is shared.</h1><p className="mt-4 text-lg leading-8 text-slate-600">Find inspiration from Ethiopian creators, vote on looks, and discover real products from the marketplace.</p><div className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#F2B84B]/30 px-4 py-2 text-xs font-semibold text-[#142D4E]"><Sparkles size={14} /> Community preview mode · sign-in APIs coming next</div></div><CommunityFeed /></main>; }
