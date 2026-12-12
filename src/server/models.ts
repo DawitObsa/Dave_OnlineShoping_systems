@@ -6,9 +6,12 @@ const UserSchema = new Schema({
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   passwordHash: { type: String, select: false },
   name: { type: String, required: true, trim: true },
-  phone: { type: String, trim: true },
+  phone: { type: String, trim: true, unique: true, sparse: true },
   roles: { type: [String], enum: ["customer", "seller", "admin"], default: ["customer"] },
   status: { type: String, enum: ["active", "suspended"], default: "active" },
+  emailVerifiedAt: { type: Date },
+  termsAcceptedAt: { type: Date, required: true },
+  privacyConsentAt: { type: Date, required: true },
 }, { timestamps });
 
 const StoreSchema = new Schema({

@@ -31,6 +31,11 @@ npm run build
 - `/sell` — seller value proposition
 - `/seller/apply` — seller onboarding form shell
 - `/style-studio` — Style Studio look builder and privacy-first try-on architecture
+- `/community` — Style Community feed with product tagging and voting preview
+- `/discover` — Swipe to Discover with saved local interactions
+- `/shop-together` — Shared shopping room preview
+- `/budget-planner` — ETB budget planner using real catalog prices
+- `/register` and `/login` — server-backed account entry points
 - `/account` and `/login` — customer account entry points
 
 ## Architecture direction
@@ -45,6 +50,8 @@ npm run build
 ## Environment variables
 
 Copy `.env.example` to `.env.local` for local development. Never commit real credentials. Payment credentials must only be used by server-side code after provider onboarding and documentation verification.
+
+Authentication endpoints require both `MONGODB_URI` and an `AUTH_SECRET` of at least 32 characters. When MongoDB is not configured, registration and login return an explicit service-unavailable response; the application does not create fake accounts.
 
 ## Remaining implementation phases
 
