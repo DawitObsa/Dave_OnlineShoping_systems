@@ -1,0 +1,13 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { requireSession } from "@/server/auth";
+import { connectDatabase } from "@/server/db";
+import { AuditLogModel, SellerApplicationModel, StoreModel, UserModel } from "@/server/models";
+
+const reviewSchema = z.object({ status: z.enum(["under_review", "approved", "rejected"]), reviewNote: z.string().trim().max(1000).optional() }).refine((value) => value.status !== "rejected" || Boolean(value.reviewNote), { path: ["reviewNote"], message: "A rejection reason is required" });
+
+export const runtime = "nodejs";
+
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+  try { const session = await requireSession("admin"); const { id } = await context.params; const parsed = reviewSchema.safeParse(await request.json().catch(() => null)); if (!parsed.success) return NextResponse.json({ error: "VALIDATION_ERROR", issues: parsed.error.flatten().fieldErrors }, { status: 400 }); await connectDatabase(); const application = await SellerApplicationModel.findById(id); if (!application) return NextResponse.json({ error: "APPLICATION_NOT_FOUND" }, { status: 404 }); application.status = parsed.data.status; application.reviewNote = parsed.data.reviewNote; application.reviewedAt = new Date(); await application.save(); if (parsed.data.status === "approved") { await UserModel.updateOne({ _id: application.applicantId }, { $addToSet: { roles: "seller" } }); await StoreModel.findOneAndUpdate({ ownerId: application.applicantId }, { ownerId: application.applicantId, name: application.storeName, slug: `${application.storeName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${String(application.applicantId).slice(-6)}`, description: application.description, location: `${application.address}, ${application.region}`, status: "approved" }, { upsert: true, new: true }); } await AuditLogModel.create({ actorId: session.userId, action: `seller_application_${parsed.data.status}`, resourceType: "SellerApplication", resourceId: id, metadata: { reviewNote: parsed.data.reviewNote } }); return NextResponse.json({ application: { id, status: application.status } }); } catch (error) { if (error instanceof Error && error.message === "UNAUTHENTICATED") return NextResponse.json({ error: "UNAUTHENTICATED" }, { status: 401 }); if (error instanceof Error && error.message === "FORBIDDEN") return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 }); if (error instanceof Error && error.message.includes("Database is not configured")) return NextResponse.json({ error: "DATABASE_UNCONFIGURED" }, { status: 503 }); console.error("admin seller review failed", error); return NextResponse.json({ error: "ADMIN_SELLER_REVIEW_FAILED" }, { status: 500 }); }
+}

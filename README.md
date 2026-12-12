@@ -37,6 +37,7 @@ npm run build
 - `/budget-planner` — ETB budget planner using real catalog prices
 - `/register` and `/login` — server-backed account entry points
 - `/seller/dashboard` and `/seller/products/new` — seller dashboard and product creation workflow
+- `/admin/dashboard` — protected moderation entry point
 - `/account` and `/login` — customer account entry points
 
 ## Architecture direction

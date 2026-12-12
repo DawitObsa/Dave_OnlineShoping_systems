@@ -1,0 +1,11 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { requireSession } from "@/server/auth";
+import { connectDatabase } from "@/server/db";
+import { AuditLogModel, ProductModel } from "@/server/models";
+
+const decisionSchema = z.object({ status: z.enum(["published", "rejected", "archived"]), rejectionReason: z.string().trim().max(1000).optional() }).refine((value) => value.status !== "rejected" || Boolean(value.rejectionReason), { path: ["rejectionReason"], message: "A rejection reason is required" });
+
+export const runtime = "nodejs";
+
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) { try { const session = await requireSession("admin"); const { id } = await context.params; const parsed = decisionSchema.safeParse(await request.json().catch(() => null)); if (!parsed.success) return NextResponse.json({ error: "VALIDATION_ERROR", issues: parsed.error.flatten().fieldErrors }, { status: 400 }); await connectDatabase(); const product = await ProductModel.findOne({ _id: id, status: "pending_review" }); if (!product) return NextResponse.json({ error: "PRODUCT_NOT_FOUND_OR_ALREADY_REVIEWED" }, { status: 404 }); product.status = parsed.data.status; product.rejectionReason = parsed.data.rejectionReason; product.publishedAt = parsed.data.status === "published" ? new Date() : undefined; await product.save(); await AuditLogModel.create({ actorId: session.userId, action: `product_${parsed.data.status}`, resourceType: "Product", resourceId: id, metadata: { rejectionReason: parsed.data.rejectionReason } }); return NextResponse.json({ product: { id, status: product.status, rejectionReason: product.rejectionReason } }); } catch (error) { if (error instanceof Error && error.message === "UNAUTHENTICATED") return NextResponse.json({ error: "UNAUTHENTICATED" }, { status: 401 }); if (error instanceof Error && error.message === "FORBIDDEN") return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 }); if (error instanceof Error && error.message.includes("Database is not configured")) return NextResponse.json({ error: "DATABASE_UNCONFIGURED" }, { status: 503 }); return NextResponse.json({ error: "ADMIN_PRODUCT_REVIEW_FAILED" }, { status: 500 }); } }
