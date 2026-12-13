@@ -1,4 +1,4 @@
-export type Category = "Fashion" | "Home & Living" | "Beauty" | "Electronics" | "Crafts";
+export type Category = string;
 
 export type Product = {
   id: string;

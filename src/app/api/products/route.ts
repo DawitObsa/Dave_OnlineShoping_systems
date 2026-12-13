@@ -4,13 +4,15 @@ import { CategoryModel, InventoryModel, ProductModel } from "@/server/models";
 
 export const runtime = "nodejs";
 
+function slugify(value: string) { return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+
 export async function GET(request: Request) {
   const url = new URL(request.url); const page = Math.max(1, Number(url.searchParams.get("page") ?? "1")); const limit = Math.min(48, Math.max(1, Number(url.searchParams.get("limit") ?? "12"))); const q = url.searchParams.get("q")?.trim(); const category = url.searchParams.get("category")?.trim(); const sort = url.searchParams.get("sort") ?? "newest";
   try {
     await connectDatabase();
     const filter: Record<string, unknown> = { status: "published" };
     if (category) {
-      const categoryRecord = await CategoryModel.findOne({ slug: category.toLowerCase() }).select("_id").lean();
+      const categoryRecord = await CategoryModel.findOne({ slug: slugify(category) }).select("_id").lean();
       if (!categoryRecord) return NextResponse.json({ products: [], page, limit, total: 0, pages: 0 });
       filter.categoryId = categoryRecord._id;
     }
