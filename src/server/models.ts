@@ -49,6 +49,7 @@ const ProductSchema = new Schema({
   subcategory: { type: String, trim: true },
   condition: { type: String, enum: ["new", "used", "refurbished"], default: "new" },
   description: { type: String, required: true },
+  tags: { type: [String], default: [] },
   images: [{ url: String, alt: String }],
   priceEtb: { type: Number, required: true, min: 0 },
   originalPriceEtb: { type: Number, min: 0 },

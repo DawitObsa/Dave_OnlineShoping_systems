@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { connectDatabase } from "@/server/db";
-import { InventoryModel, ProductModel } from "@/server/models";
+import { CategoryModel, InventoryModel, ProductModel } from "@/server/models";
 
 export const runtime = "nodejs";
 
@@ -8,7 +8,13 @@ export async function GET(request: Request) {
   const url = new URL(request.url); const page = Math.max(1, Number(url.searchParams.get("page") ?? "1")); const limit = Math.min(48, Math.max(1, Number(url.searchParams.get("limit") ?? "12"))); const q = url.searchParams.get("q")?.trim(); const category = url.searchParams.get("category")?.trim(); const sort = url.searchParams.get("sort") ?? "newest";
   try {
     await connectDatabase();
-    const filter: Record<string, unknown> = { status: "published" }; if (category) filter.categoryId = category; if (q) filter.$text = { $search: q };
+    const filter: Record<string, unknown> = { status: "published" };
+    if (category) {
+      const categoryRecord = await CategoryModel.findOne({ slug: category.toLowerCase() }).select("_id").lean();
+      if (!categoryRecord) return NextResponse.json({ products: [], page, limit, total: 0, pages: 0 });
+      filter.categoryId = categoryRecord._id;
+    }
+    if (q) filter.$text = { $search: q };
     const sortSpec: Record<string, 1 | -1> = sort === "price_asc" ? { priceEtb: 1 } : sort === "price_desc" ? { priceEtb: -1 } : { publishedAt: -1, createdAt: -1 };
     const [items, total] = await Promise.all([ProductModel.find(filter).populate("storeId", "name location").sort(sortSpec).skip((page - 1) * limit).limit(limit).lean(), ProductModel.countDocuments(filter)]);
     const inventory = await InventoryModel.find({ productId: { $in: items.map((item) => item._id) } }).select("productId quantity reserved").lean(); const stock = new Map(inventory.map((item) => [String(item.productId), Math.max(0, item.quantity - item.reserved)]));
