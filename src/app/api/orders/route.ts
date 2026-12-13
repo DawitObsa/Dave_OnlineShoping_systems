@@ -35,12 +35,25 @@ export async function POST(request: Request) {
       if (!reserved) return NextResponse.json({ error: "INSUFFICIENT_STOCK", productId: String(item.productId) }, { status: 409 });
     }
     const subtotalEtb = itemData.reduce((sum, item) => sum + item.lineTotalEtb, 0); const deliveryFeeEtb = parsed.data.fulfillmentMethod === "delivery" ? 0 : 0;
-    const order = await OrderModel.create({ customerId: session?.userId, email: parsed.data.email, items: itemData, subtotalEtb, deliveryFeeEtb, totalEtb: subtotalEtb + deliveryFeeEtb, fulfillmentMethod: parsed.data.fulfillmentMethod, idempotencyKey: parsed.data.idempotencyKey, paymentStatus: "pending", fulfillmentStatus: "pending" });
+    const order = await OrderModel.create({ customerId: session?.userId, email: parsed.data.email, customerName: parsed.data.name, deliveryAddress: parsed.data.address, city: parsed.data.city, deliveryInstructions: "", items: itemData, subtotalEtb, deliveryFeeEtb, totalEtb: subtotalEtb + deliveryFeeEtb, fulfillmentMethod: parsed.data.fulfillmentMethod, idempotencyKey: parsed.data.idempotencyKey, paymentStatus: "pending", fulfillmentStatus: "pending" });
     await Promise.all([PaymentModel.create({ orderId: order._id, provider: parsed.data.paymentMethod, amountEtb: order.totalEtb, status: "pending" }), OrderStatusEventModel.create({ orderId: order._id, status: "pending", actorId: session?.userId, note: "Order created; payment remains pending until server verification." }), CartModel.updateOne(ownerQuery, { $set: { items: [] } })]);
     return NextResponse.json({ order: { id: String(order._id), totalEtb: order.totalEtb, paymentStatus: order.paymentStatus, fulfillmentStatus: order.fulfillmentStatus } }, { status: 201 });
   } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error && error.code === 11000) return NextResponse.json({ error: "DUPLICATE_ORDER_REQUEST" }, { status: 409 });
     if (error instanceof Error && error.message.includes("Database is not configured")) return NextResponse.json({ error: "DATABASE_UNCONFIGURED" }, { status: 503 });
     console.error("order creation failed", error); return NextResponse.json({ error: "ORDER_CREATION_FAILED" }, { status: 500 });
+  }
+}
+
+export async function GET() {
+  try {
+    const session = await readSession();
+    if (!session) return NextResponse.json({ error: "UNAUTHENTICATED" }, { status: 401 });
+    await connectDatabase();
+    const orders = await OrderModel.find({ customerId: session.userId }).sort({ createdAt: -1 }).lean();
+    return NextResponse.json({ orders });
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("Database is not configured")) return NextResponse.json({ error: "DATABASE_UNCONFIGURED" }, { status: 503 });
+    console.error("customer orders failed", error); return NextResponse.json({ error: "ORDERS_FAILED" }, { status: 500 });
   }
 }
