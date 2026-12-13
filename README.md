@@ -2,7 +2,7 @@
 
 BALINA is a multi-vendor marketplace for Ethiopia — **Discover. Shop. Sell.**
 
-This repository currently contains the first implementation slice: a responsive Next.js storefront foundation with BALINA branding, product discovery, product detail pages, cart state, checkout UI, seller application entry point, and account entry points.
+This repository contains the BALINA marketplace foundation and the progressively implemented customer, seller, admin, order, inventory, and payment-boundary workflows. Production launch remains gated by external service configuration and acceptance testing.
 
 ## Run locally
 
@@ -40,12 +40,12 @@ npm run build
 - `/admin/dashboard` — protected moderation entry point
 - `/account` and `/login` — customer account entry points
 
-## Architecture direction
+## Architecture
 
 - Next.js App Router with strict TypeScript.
 - Reusable UI components in `src/components`.
-- Domain types and temporary catalog data in `src/lib`.
-- Server-side application services and authorization will be added before production data access.
+- Domain types and validation live in `src/lib`; published customer catalog data is loaded from MongoDB through `src/server/catalog.ts`.
+- Server-side application services, authorization, ownership checks, inventory records, order events, and audit logs are implemented in `src/server` and API route handlers.
 - `src/features/style-studio` contains the isolated Style Studio UI; its try-on panel is explicitly demo/unconfigured until a real provider is approved and configured.
 - MongoDB/Mongoose, Zod schemas, secure sessions, role checks, image storage, payment adapters, and audit logging are intentionally not faked in the storefront slice.
 
@@ -54,6 +54,10 @@ npm run build
 Copy `.env.example` to `.env.local` for local development. Never commit real credentials. Payment credentials must only be used by server-side code after provider onboarding and documentation verification.
 
 Authentication endpoints require both `MONGODB_URI` and an `AUTH_SECRET` of at least 32 characters. When MongoDB is not configured, registration and login return an explicit service-unavailable response; the application does not create fake accounts.
+
+## Deployment
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for Atlas, Vercel, environment-variable, networking, and production launch requirements. CI runs typecheck, lint, and build on pushes and pull requests.
 
 ## Remaining implementation phases
 
